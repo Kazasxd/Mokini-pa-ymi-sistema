@@ -1,12 +1,11 @@
 #include <iostream>
 #include <string>
-#include
+#include <limits>
 
 using namespace std;
 
 const int MAX_STUDENTS = 100;
 const int MAX_GRADES = 10;
-
 
 void clearInput();
 void showMenu();
@@ -18,7 +17,7 @@ void deleteStudent(string names[], int grades[][MAX_GRADES], int& studentCount);
 
 int main() {
     string names[MAX_STUDENTS];
-    int grades[MAX_STUDENTS][MAX_GRADES] = {0}; // Inicializuojame nuliais
+    int grades[MAX_STUDENTS][MAX_GRADES] = {0};
     int studentCount = 0;
     int choice;
 
@@ -93,7 +92,7 @@ void addStudent(string names[], int grades[][MAX_GRADES], int& studentCount) {
     if (cin.fail() || gradeCount < 1 || gradeCount > MAX_GRADES) {
         cin.clear();
         clearInput();
-        cout << "Neteisingas pazymių kiekis. Nustatomas 1 pazymys.\n";
+        cout << "Neteisingas pazymiu kiekis. Nustatomas 1 pazymys.\n";
         gradeCount = 1;
     }
 
@@ -105,7 +104,7 @@ void addStudent(string names[], int grades[][MAX_GRADES], int& studentCount) {
             cin.clear();
             clearInput();
             cout << "Neteisingas pazymys. Iveskite skaiciu nuo 1 iki 10.\n";
-            i--; // Kartojame sia iteracija
+            i--;
         }
     }
 
@@ -277,5 +276,6 @@ void deleteStudent(string names[], int grades[][MAX_GRADES], int& studentCount) 
     }
 
     studentCount--;
-    cout << "Mokinys sekmingai pasalintas!\n";
+    cout << "Mokinys sekmingai pas1"
+            "Palintas!\n";
 }
