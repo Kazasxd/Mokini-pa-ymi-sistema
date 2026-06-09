@@ -1,0 +1,281 @@
+#include <iostream>
+#include <string>
+#include
+
+using namespace std;
+
+const int MAX_STUDENTS = 100;
+const int MAX_GRADES = 10;
+
+
+void clearInput();
+void showMenu();
+void addStudent(string names[], int grades[][MAX_GRADES], int& studentCount);
+void displayAllStudents(string names[], int grades[][MAX_GRADES], int studentCount);
+void displayStudent(string names[], int grades[][MAX_GRADES], int studentCount);
+void updateGrade(string names[], int grades[][MAX_GRADES], int studentCount);
+void deleteStudent(string names[], int grades[][MAX_GRADES], int& studentCount);
+
+int main() {
+    string names[MAX_STUDENTS];
+    int grades[MAX_STUDENTS][MAX_GRADES] = {0}; // Inicializuojame nuliais
+    int studentCount = 0;
+    int choice;
+
+    do {
+        showMenu();
+        cout << "Pasirinkite veiksma: ";
+        cin >> choice;
+
+        if (cin.fail()) {
+            cin.clear();
+            clearInput();
+            cout << "Neteisingas pasirinkimas. Bandykite dar karta.\n";
+            continue;
+        }
+
+        switch (choice) {
+            case 1:
+                addStudent(names, grades, studentCount);
+                break;
+            case 2:
+                displayAllStudents(names, grades, studentCount);
+                break;
+            case 3:
+                displayStudent(names, grades, studentCount);
+                break;
+            case 4:
+                updateGrade(names, grades, studentCount);
+                break;
+            case 5:
+                deleteStudent(names, grades, studentCount);
+                break;
+            case 6:
+                cout << "Programa baigia darba.\n";
+                break;
+            default:
+                cout << "Neteisingas pasirinkimas. Bandykite dar karta.\n";
+        }
+    } while (choice != 6);
+
+    return 0;
+}
+
+void clearInput() {
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+}
+
+void showMenu() {
+    cout << "\n=== MOKINIU PAZYMIU SISTEMA ===\n";
+    cout << "1. Prideti mokini\n";
+    cout << "2. Perziureti visus mokinius\n";
+    cout << "3. Perziureti konkretu mokini\n";
+    cout << "4. Atnaujinti pazymi\n";
+    cout << "5. Pasalinti mokini\n";
+    cout << "6. Iseiti\n";
+}
+
+void addStudent(string names[], int grades[][MAX_GRADES], int& studentCount) {
+    if (studentCount >= MAX_STUDENTS) {
+        cout << "Negalima prideti daugiau mokiniu. Maksimalus kiekis: " << MAX_STUDENTS << endl;
+        return;
+    }
+
+    clearInput();
+
+    cout << "Iveskite mokinio varda: ";
+    getline(cin, names[studentCount]);
+
+    cout << "Kiek pazymiu norite ivesti (maks. " << MAX_GRADES << ")? ";
+    int gradeCount;
+    cin >> gradeCount;
+
+    if (cin.fail() || gradeCount < 1 || gradeCount > MAX_GRADES) {
+        cin.clear();
+        clearInput();
+        cout << "Neteisingas pazymių kiekis. Nustatomas 1 pazymys.\n";
+        gradeCount = 1;
+    }
+
+    for (int i = 0; i < gradeCount; i++) {
+        cout << "Iveskite " << i + 1 << "-aji pazymi (1-10): ";
+        cin >> grades[studentCount][i];
+
+        if (cin.fail() || grades[studentCount][i] < 1 || grades[studentCount][i] > 10) {
+            cin.clear();
+            clearInput();
+            cout << "Neteisingas pazymys. Iveskite skaiciu nuo 1 iki 10.\n";
+            i--; // Kartojame sia iteracija
+        }
+    }
+
+    for (int i = gradeCount; i < MAX_GRADES; i++) {
+        grades[studentCount][i] = 0;
+    }
+
+    studentCount++;
+    cout << "Mokinys sekmingai pridetas!\n";
+}
+
+void displayAllStudents(string names[], int grades[][MAX_GRADES], int studentCount) {
+    if (studentCount == 0) {
+        cout << "Nera ivestu mokiniu.\n";
+        return;
+    }
+
+    cout << "\n=== VISI MOKINIAI ===\n";
+    for (int i = 0; i < studentCount; i++) {
+        cout << i + 1 << ". " << names[i] << ": ";
+
+        bool hasGrades = false;
+        for (int j = 0; j < MAX_GRADES; j++) {
+            if (grades[i][j] != 0) {
+                cout << grades[i][j] << " ";
+                hasGrades = true;
+            }
+        }
+
+        if (!hasGrades) {
+            cout << "pazymiu nera";
+        }
+        cout << endl;
+    }
+}
+
+void displayStudent(string names[], int grades[][MAX_GRADES], int studentCount) {
+    if (studentCount == 0) {
+        cout << "Nera ivestu mokiniu.\n";
+        return;
+    }
+
+    displayAllStudents(names, grades, studentCount);
+
+    cout << "Pasirinkite mokinio numeri: ";
+    int index;
+    cin >> index;
+
+    if (cin.fail() || index < 1 || index > studentCount) {
+        cin.clear();
+        clearInput();
+        cout << "Neteisingas mokinio numeris.\n";
+        return;
+    }
+
+    index--;
+
+    cout << "\nMokinys: " << names[index] << endl;
+    cout << "Pazymiai: ";
+
+    bool hasGrades = false;
+    for (int j = 0; j < MAX_GRADES; j++) {
+        if (grades[index][j] != 0) {
+            cout << grades[index][j] << " ";
+            hasGrades = true;
+        }
+    }
+
+    if (!hasGrades) {
+        cout << "pazymiu nera";
+    }
+    cout << endl;
+}
+
+void updateGrade(string names[], int grades[][MAX_GRADES], int studentCount) {
+    if (studentCount == 0) {
+        cout << "Nera ivestu mokiniu.\n";
+        return;
+    }
+
+    displayAllStudents(names, grades, studentCount);
+
+    cout << "Pasirinkite mokinio numeri: ";
+    int studentIndex;
+    cin >> studentIndex;
+
+    if (cin.fail() || studentIndex < 1 || studentIndex > studentCount) {
+        cin.clear();
+        clearInput();
+        cout << "Neteisingas mokinio numeris.\n";
+        return;
+    }
+
+    studentIndex--;
+
+    cout << "\n" << names[studentIndex] << " pazymiai:\n";
+    for (int j = 0; j < MAX_GRADES; j++) {
+        if (grades[studentIndex][j] != 0) {
+            cout << j + 1 << ". " << grades[studentIndex][j] << " ";
+        } else {
+            cout << j + 1 << ". (tuscia) ";
+        }
+    }
+    cout << endl;
+
+    cout << "Kuri pazymi norite keisti (iveskite numeri 1-" << MAX_GRADES << ")? ";
+    int gradeIndex;
+    cin >> gradeIndex;
+
+    if (cin.fail() || gradeIndex < 1 || gradeIndex > MAX_GRADES) {
+        cin.clear();
+        clearInput();
+        cout << "Neteisingas pazymio numeris.\n";
+        return;
+    }
+
+    gradeIndex--;
+
+    cout << "Iveskite nauja pazymi (1-10): ";
+    int newGrade;
+    cin >> newGrade;
+
+    if (cin.fail() || newGrade < 1 || newGrade > 10) {
+        cin.clear();
+        clearInput();
+        cout << "Neteisingas pazymys.\n";
+        return;
+    }
+
+    grades[studentIndex][gradeIndex] = newGrade;
+    cout << "Pazymys sekmingai atnaujintas!\n";
+}
+
+void deleteStudent(string names[], int grades[][MAX_GRADES], int& studentCount) {
+    if (studentCount == 0) {
+        cout << "Nera ivestu mokiniu.\n";
+        return;
+    }
+
+    displayAllStudents(names, grades, studentCount);
+
+    cout << "Kuri mokini norite pasalinti (iveskite numeri)? ";
+    int index;
+    cin >> index;
+
+    if (cin.fail() || index < 1 || index > studentCount) {
+        cin.clear();
+        clearInput();
+        cout << "Neteisingas mokinio numeris.\n";
+        return;
+    }
+
+    index--;
+
+    cout << "Ar tikrai norite pasalinti mokini " << names[index] << "? (t/n): ";
+    char confirm;
+    cin >> confirm;
+
+    if (confirm != 't' && confirm != 'T') {
+        cout << "Pasalinimas atsauktas.\n";
+        return;
+    }
+
+    for (int i = index; i < studentCount - 1; i++) {
+        names[i] = names[i + 1];
+        for (int j = 0; j < MAX_GRADES; j++) {
+            grades[i][j] = grades[i + 1][j];
+        }
+    }
+
+    studentCount--;
+    cout << "Mokinys sekmingai pasalintas!\n";
+}
